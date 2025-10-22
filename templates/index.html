@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>🔐 CryptoLab – Multi Cipher Tool</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col items-center p-6">
+
+<!-- Anggota Kelompok (Kiri Atas) -->
+<div style="
+  position: absolute;
+  top: 15px;
+  left: 20px;
+  font-weight: bold;
+  background: #f0f0f0;
+  padding: 8px 14px;
+  border-radius: 8px;
+  box-shadow: 0 0 4px rgba(0,0,0,0.1);
+  line-height: 1.6;
+">
+  Anggota Kelompok:<br>
+  Rully Adrian (227006094)<br>
+  Fadli Fajri (227006097)<br>
+  Yoga Fahrizal (227006109)
+</div>
+<!-- =========================== -->
+
+
+  <h1 class="text-3xl font-bold mb-4 mt-8">🔐 CryptoLab – Multi Cipher Tool</h1>
+
+  <div class="bg-white shadow-xl rounded-2xl p-6 w-full max-w-3xl space-y-4">
+    <!-- Cipher selection -->
+    <div>
+      <label class="font-semibold">Cipher:</label>
+      <select id="cipher" class="border rounded p-2 w-full mt-1" onchange="updateKeyPlaceholder()">
+        <option value="vigenere">Vigenère Cipher (Standard)</option>
+        <option value="autokey_vigenere">Auto-Key Vigenère Cipher</option>
+        <option value="extended_vigenere">Extended Vigenere Cipher</option>
+        <option value="affine">Affine Cipher</option>
+        <option value="playfair">Playfair Cipher</option>
+        <option value="hill">Hill Cipher</option>
+        <option value="super_encryption">Super Encryption (Extended Vigenere + Transposisi Kolom)</option>
+      </select>
+    </div>
+
+    <!-- Input mode -->
+    <div>
+      <label class="font-semibold">Input Mode:</label>
+      <select id="inputMode" onchange="toggleMode()" class="border rounded p-2 w-full mt-1">
+        <option value="text">Text</option>
+        <option value="file">File</option>
+      </select>
+    </div>
+
+    <!-- Text mode -->
+    <form id="textForm" class="space-y-3">
+      <textarea name="text" rows="4" placeholder="Masukkan teks..." class="w-full border p-2 rounded"></textarea>
+      <input id="keyInput" name="key" placeholder="Masukkan kunci..." class="border p-2 rounded w-full">
+      <p id="keyHint" class="text-xs text-gray-500 italic"></p>
+      <div class="flex gap-4">
+        <button type="button" onclick="processText('encrypt')" class="bg-blue-600 text-white px-4 py-2 rounded">Encrypt</button>
+        <button type="button" onclick="processText('decrypt')" class="bg-green-600 text-white px-4 py-2 rounded">Decrypt</button>
+      </div>
+    </form>
+
+    <!-- File mode -->
+    <form id="fileForm" enctype="multipart/form-data" class="space-y-3 hidden">
+      <input type="file" name="file" class="border p-2 rounded w-full">
+      <input id="fileKeyInput" name="key" placeholder="Masukkan kunci..." class="border p-2 rounded w-full">
+      <p id="fileKeyHint" class="text-xs text-gray-500 italic"></p>
+      <div class="flex gap-4">
+        <button type="button" onclick="processFile('encrypt')" class="bg-blue-600 text-white px-4 py-2 rounded">Encrypt File</button>
+        <button type="button" onclick="processFile('decrypt')" class="bg-green-600 text-white px-4 py-2 rounded">Decrypt File</button>
+      </div>
+    </form>
+
+    <!-- Output -->
+    <div id="output" class="mt-4 font-mono text-sm bg-gray-50 border rounded p-3"></div>
+  </div>
+
+  <script>
+    function toggleMode() {
+      const mode = document.getElementById("inputMode").value;
+      document.getElementById("textForm").classList.toggle("hidden", mode !== "text");
+      document.getElementById("fileForm").classList.toggle("hidden", mode !== "file");
+      document.getElementById("output").textContent = "";
+    }
+
+    function updateKeyPlaceholder() {
+      const cipher = document.getElementById("cipher").value;
+      const keyInput = document.getElementById("keyInput");
+      const keyHint = document.getElementById("keyHint");
+      const fileKeyInput = document.getElementById("fileKeyInput");
+      const fileKeyHint = document.getElementById("fileKeyHint");
+
+      switch (cipher) {
+        case "affine":
+          keyInput.placeholder = "Masukkan kunci dalam format a,b (contoh: 5,8)";
+          keyHint.textContent = "Gunakan dua angka yang relatif prima dengan 26, misal a=5, b=8.";
+          fileKeyInput.placeholder = keyInput.placeholder;
+          fileKeyHint.textContent = keyHint.textContent;
+          break;
+        case "playfair":
+          keyInput.placeholder = "Masukkan kata kunci (contoh: hello)";
+          keyHint.textContent = "Gunakan huruf saja, huruf J digantikan dengan I.";
+          fileKeyInput.placeholder = keyInput.placeholder;
+          fileKeyHint.textContent = keyHint.textContent;
+          break;
+        case "autokey_vigenere":
+          keyInput.placeholder = "Masukkan kunci awal (contoh: LEMON)";
+          keyHint.textContent = "Auto-Key akan menambahkan teks asli ke kunci secara otomatis.";
+          fileKeyInput.placeholder = keyInput.placeholder;
+          fileKeyHint.textContent = keyHint.textContent;
+          break;
+        case "super_encryption":
+          keyInput.placeholder = "Format: keyVigenere,keyTransposisi (contoh: LEMON,COLUMN)";
+          keyHint.textContent = "Gunakan dua kunci dipisahkan koma, misal: hello,world.";
+          fileKeyInput.placeholder = keyInput.placeholder;
+          fileKeyHint.textContent = keyHint.textContent;
+          break;
+        case "extended_vigenere":
+          keyInput.placeholder = "Masukkan kunci (contoh: LEMON)";
+          keyHint.textContent = "Extended Vigenere bekerja pada seluruh karakter ASCII.";
+          break;
+        case "hill":
+          keyInput.placeholder = "Masukkan kunci angka (contoh: 17,17,5,21,18,21,2,2,19)";
+          keyHint.textContent = "Gunakan matriks persegi, misal 3x3 → 9 angka dipisahkan koma.";
+          break;
+        default:
+          keyInput.placeholder = "Masukkan kunci (contoh: hello)";
+          keyHint.textContent = "Gunakan huruf A-Z untuk kunci.";
+          fileKeyInput.placeholder = keyInput.placeholder;
+          fileKeyHint.textContent = keyHint.textContent;
+      }
+    }
+
+    async function processText(mode) {
+      const form = document.getElementById('textForm');
+      const data = new FormData(form);
+      data.append('mode', mode);
+      data.append('cipher', document.getElementById('cipher').value);
+      const res = await fetch('/process_text', { method: 'POST', body: data });
+      const json = await res.json();
+      document.getElementById('output').textContent =
+        `Result:\n${json.result}\n\nBase64:\n${json.base64}`;
+    }
+
+    async function processFile(mode) {
+      const form = document.getElementById('fileForm');
+      const data = new FormData(form);
+      data.append('mode', mode);
+      data.append('cipher', document.getElementById('cipher').value);
+      const res = await fetch('/process_file', { method: 'POST', body: data });
+      const blob = await res.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = mode === 'encrypt' ? 'encrypted.txt' : 'decrypted_file.txt';
+      a.click();
+    }
+
+    // Jalankan saat pertama kali halaman dimuat
+    window.onload = updateKeyPlaceholder;
+  </script>
+</body>
+</html>
