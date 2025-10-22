@@ -105,6 +105,19 @@ UTS_Kriptografi_Cipher-tool/
 - Extended Vigenere dan Super Encryption dapat digunakan untuk mengenkripsi file teks, gambar, audio, atau database.  
 
 ---
+## Hasil Pengujian Cipher
+
+| No. | Spesifikasi Cipher | Berhasil | Kurang Berhasil | Keterangan |
+|:---:|:-------------------|:---------:|:----------------:|:-----------|
+| 1 | Vigenere Cipher standar (26 huruf alfabet) | ✓ |  |  |
+| 2 | Varian Vigenere Cipher standar (26 huruf alfabet): Auto-Key Vigenere Cipher | ✓ |  |  |
+| 3 | Extended Vigenere Cipher (256 karakter ASCII) | ✓ |  |  |
+| 4 | Playfair Cipher (26 huruf alfabet) | ✓ |  |  |
+| 5 | Affine Cipher (26 huruf alfabet) | ✓ |  |  |
+| 6 | Hill Cipher (26 huruf alfabet) |  | ✓ | Tidak bisa melakukan dekripsi |
+| 7 | Super Enkripsi |  | ✓ | Tidak bisa melakukan dekripsi |
+
+---
 
 ## Lisensi
 Proyek ini dibuat untuk keperluan akademik:  
